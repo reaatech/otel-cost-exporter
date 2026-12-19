@@ -111,12 +111,12 @@ export function createCostCalculator(deps: CostCalculatorDeps): CostCalculator {
         cacheCreationTokens?: number;
       },
     ): CostResult {
-      if (inputTokens < 0 || outputTokens < 0) {
-        throw new PricingError('Token counts must be non-negative', 'INVALID_PRICE');
-      }
-
       const crt = options?.cacheReadTokens ?? 0;
       const cct = options?.cacheCreationTokens ?? 0;
+      const tokenCounts = [inputTokens, outputTokens, crt, cct];
+      if (tokenCounts.some((count) => !Number.isSafeInteger(count) || count < 0)) {
+        throw new PricingError('Token counts must be non-negative safe integers', 'INVALID_PRICE');
+      }
 
       const normalized = deps.normalizer.normalize(model, options?.provider);
       if (!normalized) {

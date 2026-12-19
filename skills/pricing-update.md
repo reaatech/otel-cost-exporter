@@ -23,6 +23,7 @@ This skill provides procedures for updating pricing tables in the otel-cost-expo
 ## Automated Update Procedure
 
 ### Prerequisites
+
 - GitHub Actions workflow enabled
 - AWS credentials for AWS Bedrock pricing (if applicable)
 - API keys for provider pricing APIs (if applicable)
@@ -30,6 +31,7 @@ This skill provides procedures for updating pricing tables in the otel-cost-expo
 ### Steps
 
 1. **Trigger Update Workflow**
+
    ```bash
    # Manual trigger via GitHub Actions
    gh workflow run pricing-update.yaml
@@ -45,6 +47,7 @@ This skill provides procedures for updating pricing tables in the otel-cost-expo
    - Run validation tests
 
 3. **Validate Changes**
+
    ```bash
    # Checkout the PR branch
    git checkout pricing-update-$(date +%Y%m%d)
@@ -60,6 +63,7 @@ This skill provides procedures for updating pricing tables in the otel-cost-expo
    ```
 
 4. **Merge and Release**
+
    ```bash
    # After approval, merge the PR
    gh pr merge --squash --delete-branch
@@ -76,6 +80,7 @@ This skill provides procedures for updating pricing tables in the otel-cost-expo
 ### Step 1: Gather Pricing Information
 
 #### OpenAI
+
 ```bash
 # Fetch current OpenAI pricing
 curl -s https://openai.com/api/pricing/ | \
@@ -87,6 +92,7 @@ curl -s -H "Authorization: Bearer $OPENAI_API_KEY" \
 ```
 
 #### Anthropic
+
 ```bash
 # Anthropic pricing from documentation
 curl -s https://www.anthropic.com/api/pricing | \
@@ -94,6 +100,7 @@ curl -s https://www.anthropic.com/api/pricing | \
 ```
 
 #### Google Gemini
+
 ```bash
 # Google AI pricing
 curl -s https://cloud.google.com/vertex-ai/pricing | \
@@ -101,6 +108,7 @@ curl -s https://cloud.google.com/vertex-ai/pricing | \
 ```
 
 #### AWS Bedrock
+
 ```bash
 # AWS Bedrock pricing (requires AWS CLI)
 aws bedrock list-foundation-models --query 'modelSummaries[*].[modelId,modelLifecycle]' --output table
@@ -110,6 +118,7 @@ aws pricing get-products --service-code AmazonBedrock --filters Type=TERM_MATCH,
 ### Step 2: Update Pricing Tables
 
 1. **Locate the pricing table file**
+
    ```bash
    # Provider pricing tables are in:
    ls packages/pricing/pricing-tables/
@@ -117,12 +126,14 @@ aws pricing get-products --service-code AmazonBedrock --filters Type=TERM_MATCH,
    ```
 
 2. **Edit the pricing table**
+
    ```bash
    # Example: Update OpenAI pricing
    vim packages/pricing/pricing-tables/openai.yaml
    ```
 
 3. **Update the version and timestamp**
+
    ```yaml
    # At the top of the file:
    version: "2024.01.15"  # YYYY.MM.DD format
@@ -130,6 +141,7 @@ aws pricing get-products --service-code AmazonBedrock --filters Type=TERM_MATCH,
    ```
 
 4. **Update model prices**
+
    ```yaml
    providers:
      openai:
@@ -217,6 +229,7 @@ pnpm deploy
 For critical issues:
 
 1. **Set default price override**
+
    ```yaml
    # In configuration:
    pricing:
@@ -224,12 +237,14 @@ For critical issues:
    ```
 
 2. **Disable auto-update**
+
    ```yaml
    pricing:
      auto_update: false
    ```
 
 3. **Deploy hotfix**
+
    ```bash
    git checkout <stable-tag>
    pnpm deploy-emergency
@@ -255,13 +270,13 @@ Before merging any pricing update:
 
 ### Official Sources
 
-| Provider | URL | Update Frequency |
-|----------|-----|------------------|
-| OpenAI | https://openai.com/api/pricing/ | As announced |
-| Anthropic | https://www.anthropic.com/api/pricing | As announced |
-| Google | https://cloud.google.com/vertex-ai/pricing | Monthly |
-| AWS Bedrock | https://aws.amazon.com/bedrock/pricing/ | Monthly |
-| Azure OpenAI | https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/ | Monthly |
+| Provider     | URL                                                                                  | Update Frequency |
+| ------------ | ------------------------------------------------------------------------------------ | ---------------- |
+| OpenAI       | https://openai.com/api/pricing/                                                      | As announced     |
+| Anthropic    | https://www.anthropic.com/api/pricing                                                | As announced     |
+| Google       | https://cloud.google.com/vertex-ai/pricing                                           | Monthly          |
+| AWS Bedrock  | https://aws.amazon.com/bedrock/pricing/                                              | Monthly          |
+| Azure OpenAI | https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/ | Monthly          |
 
 ### Community Sources
 

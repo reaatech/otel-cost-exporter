@@ -30,7 +30,7 @@ pnpm add @reaatech/otel-cost-exporter-pricing
 ## Quick Start
 
 ```typescript
-import { loadPricingData, createPricingTable } from "@reaatech/otel-cost-exporter-pricing";
+import { loadPricingData, createPricingTable } from '@reaatech/otel-cost-exporter-pricing';
 
 // Load all bundled tables
 const data = await loadPricingData();
@@ -41,16 +41,16 @@ console.log(`Loaded ${data.providers.size} providers, version ${data.version}`);
 const table = createPricingTable(data);
 
 // Look up a model price
-const entry = table.getPrice("gpt-4", "openai");
+const entry = table.getPrice('gpt-4', 'openai');
 if (entry) {
   console.log(`Input: $${entry.inputTokenPrice}/1M tokens`);
   console.log(`Output: $${entry.outputTokenPrice}/1M tokens`);
 }
 
 // Check support
-console.log(table.supports("openai"));           // true
-console.log(table.supports("openai", "gpt-4"));  // true
-console.log(table.supports("openai", "gpt-5"));  // false
+console.log(table.supports('openai')); // true
+console.log(table.supports('openai', 'gpt-4')); // true
+console.log(table.supports('openai', 'gpt-5')); // false
 
 // Total model count
 console.log(`${table.modelCount} models tracked`);
@@ -63,47 +63,47 @@ console.log(`${table.modelCount} models tracked`);
 Loads all bundled pricing YAML files and optional custom overrides in parallel.
 
 ```typescript
-function loadPricingData(options?: LoaderOptions): Promise<PricingTableData>
+function loadPricingData(options?: LoaderOptions): Promise<PricingTableData>;
 ```
 
 ### `LoaderOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `tablesDir` | `string` | Auto-detected | Directory containing pricing YAML files |
-| `customTables` | `Record<string, string>` | `{}` | Provider name → custom YAML file path mappings |
-| `logger` | `{ warn(...) }` | No-op | Optional warning logger for failed table loads |
+| Property       | Type                     | Default       | Description                                    |
+| -------------- | ------------------------ | ------------- | ---------------------------------------------- |
+| `tablesDir`    | `string`                 | Auto-detected | Directory containing pricing YAML files        |
+| `customTables` | `Record<string, string>` | `{}`          | Provider name → custom YAML file path mappings |
+| `logger`       | `{ warn(...) }`          | No-op         | Optional warning logger for failed table loads |
 
 ### `PricingTableData`
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `version` | `string` | Highest version across all loaded tables |
-| `lastUpdated` | `string` | Most recent `last_updated` date |
-| `providers` | `Map<string, Map<string, PriceEntry>>` | Provider → model → pricing entry |
+| Property      | Type                                   | Description                              |
+| ------------- | -------------------------------------- | ---------------------------------------- |
+| `version`     | `string`                               | Highest version across all loaded tables |
+| `lastUpdated` | `string`                               | Most recent `last_updated` date          |
+| `providers`   | `Map<string, Map<string, PriceEntry>>` | Provider → model → pricing entry         |
 
 ### `createPricingTable(data)`
 
 Creates the in-memory pricing table from loaded data.
 
 ```typescript
-function createPricingTable(data: PricingTableData): PricingTable
+function createPricingTable(data: PricingTableData): PricingTable;
 ```
 
 ### `PricingTable`
 
-| Method | Description |
-|--------|-------------|
-| `getPrice(model, provider)` | Exact and wildcard lookup — returns `PriceEntry` or `null` |
-| `supports(provider)` | Check if a provider has any entries |
-| `supports(model, provider)` | Check if a specific model is supported by a provider |
-| `getAllModels(provider)` | Return all model-price entries for a provider |
-| `modelCount` | Total number of model entries across all providers |
-| `providers` | Read-only `Map` of provider names to their model-price maps |
-| `version` | Highest version string across loaded tables |
-| `lastUpdated` | Most recent `last_updated` date |
-| `load()` | Reload pricing data from the default tables directory |
-| `update()` | Reload and merge — functionally equivalent to `load()` |
+| Method                      | Description                                                 |
+| --------------------------- | ----------------------------------------------------------- |
+| `getPrice(model, provider)` | Exact and wildcard lookup — returns `PriceEntry` or `null`  |
+| `supports(provider)`        | Check if a provider has any entries                         |
+| `supports(model, provider)` | Check if a specific model is supported by a provider        |
+| `getAllModels(provider)`    | Return all model-price entries for a provider               |
+| `modelCount`                | Total number of model entries across all providers          |
+| `providers`                 | Read-only `Map` of provider names to their model-price maps |
+| `version`                   | Highest version string across loaded tables                 |
+| `lastUpdated`               | Most recent `last_updated` date                             |
+| `load()`                    | Reload pricing data from the default tables directory       |
+| `update()`                  | Reload and merge — functionally equivalent to `load()`      |
 
 ## Custom Pricing Tables
 
@@ -118,11 +118,11 @@ providers:
   openai:
     models:
       gpt-4:
-        input_token_price: 28.0      # Override bundled price
+        input_token_price: 28.0 # Override bundled price
         output_token_price: 56.0
         effective_date: "2026-04-01T00:00:00Z"
 
-  custom-provider:                   # Add a new provider
+  custom-provider: # Add a new provider
     display_name: "Custom Provider"
     models:
       my-model:
@@ -133,19 +133,19 @@ providers:
 
 ```typescript
 const data = await loadPricingData({
-  customTables: { custom: "./custom-pricing.yaml" },
+  customTables: { custom: './custom-pricing.yaml' },
 });
 ```
 
 ## Bundled Providers
 
-| Provider | System Attribute | Models | Cache Pricing |
-|----------|-----------------|--------|---------------|
-| OpenAI | `openai` | 17 | — |
-| Anthropic | `anthropic` | 7 | Cache read + creation |
-| Google | `google` | 7 | — |
-| AWS Bedrock | `aws-bedrock` | 14 | — |
-| Azure | `azure` | 9 | — |
+| Provider    | System Attribute | Models | Cache Pricing         |
+| ----------- | ---------------- | ------ | --------------------- |
+| OpenAI      | `openai`         | 17     | —                     |
+| Anthropic   | `anthropic`      | 7      | Cache read + creation |
+| Google      | `google`         | 7      | —                     |
+| AWS Bedrock | `aws-bedrock`    | 14     | —                     |
+| Azure       | `azure`          | 9      | —                     |
 
 ## Related Packages
 

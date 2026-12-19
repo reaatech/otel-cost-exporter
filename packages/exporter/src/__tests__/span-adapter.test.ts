@@ -181,7 +181,7 @@ describe('spanToCostSpan', () => {
     expect(result?.errorMessage).toBe('');
   });
 
-  it('should handle string token values via parseInt', () => {
+  it('should handle numeric string token values', () => {
     const span = makeSpan({
       attributes: {
         [GEN_AI_SYSTEM]: 'openai',
@@ -195,7 +195,7 @@ describe('spanToCostSpan', () => {
     expect(result?.outputTokens).toBe(2048);
   });
 
-  it('should handle invalid string token values gracefully', () => {
+  it('should reject invalid string token values', () => {
     const span = makeSpan({
       attributes: {
         [GEN_AI_SYSTEM]: 'openai',
@@ -204,9 +204,21 @@ describe('spanToCostSpan', () => {
         [GEN_AI_USAGE_OUTPUT_TOKENS]: 'also-invalid',
       },
     });
-    const result = spanToCostSpan(span);
-    expect(result?.inputTokens).toBe(0);
-    expect(result?.outputTokens).toBe(0);
+    expect(spanToCostSpan(span)).toBeNull();
+  });
+
+  it('should reject negative, fractional, and non-finite token values', () => {
+    for (const value of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const span = makeSpan({
+        attributes: {
+          [GEN_AI_SYSTEM]: 'openai',
+          [GEN_AI_REQUEST_MODEL]: 'gpt-4',
+          [GEN_AI_USAGE_INPUT_TOKENS]: value,
+          [GEN_AI_USAGE_OUTPUT_TOKENS]: 10,
+        },
+      });
+      expect(spanToCostSpan(span)).toBeNull();
+    }
   });
 
   it('should extract service name from resource attributes', () => {

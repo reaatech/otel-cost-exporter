@@ -11,7 +11,7 @@ This skill covers npm/pnpm package management workflows for the otel-cost-export
 
 ## Package Manager
 
-This project uses **pnpm** (v10+) as the package manager. The `packageManager` field in `package.json` enforces this.
+This project uses **pnpm 12.30.1** as the package manager. The `packageManager` field in `package.json` enforces this.
 
 ### Why pnpm
 
@@ -27,7 +27,7 @@ This project uses **pnpm** (v10+) as the package manager. The `packageManager` f
 ```bash
 # First-time setup
 corepack enable
-corepack prepare pnpm@10 --activate
+corepack prepare pnpm@12.30.1 --activate
 
 # Install from lockfile (CI-safe)
 pnpm install --frozen-lockfile
@@ -71,7 +71,7 @@ pnpm update <package> --latest
 
 # Security audit
 pnpm audit
-pnpm audit --audit-level=high
+pnpm audit --audit-level=low
 
 # Fix vulnerabilities
 pnpm audit --fix
@@ -84,10 +84,10 @@ pnpm audit --fix
 pnpm audit
 
 # Only high/critical issues
-pnpm audit --audit-level=high
+pnpm audit --audit-level=low
 
 # Check before commit
-pnpm audit --audit-level=high
+pnpm audit --audit-level=low
 ```
 
 ### Handling Audit Findings
@@ -136,7 +136,7 @@ git add pnpm-lock.yaml
 1. **Pin exact versions for dependencies** — Remove `^` and `~` prefixes for runtime deps
 2. **Allow patch ranges for dev deps** — `~` is acceptable for tooling
 3. **Group OTel packages** — All `@opentelemetry/*` should use the same version
-4. **Audit before every release** — Run `pnpm audit --audit-level=high`
+4. **Audit before every release** — Run `pnpm audit --audit-level=low`
 5. **Review dep size impact** — Use [bundlephobia](https://bundlephobia.com) for new deps
 6. **Prefer ESM** — All packages should support ESM imports
 7. **No transitive dep overrides** — Keep `overrides` minimal, document any

@@ -30,66 +30,66 @@ pnpm add @reaatech/otel-cost-exporter-core
 ## Quick Start
 
 ```typescript
-import { CostSpanSchema, type CostSpan, createLogger } from "@reaatech/otel-cost-exporter-core";
+import { CostSpanSchema, type CostSpan, createLogger } from '@reaatech/otel-cost-exporter-core';
 
 // Validate a CostSpan at the boundary
 const rawSpan = JSON.parse(incomingJson);
 const span: CostSpan = CostSpanSchema.parse(rawSpan);
 
 // Create a logger
-const logger = createLogger("info", "json");
-logger.info({ spanId: span.spanId, model: span.model }, "Processing span");
+const logger = createLogger('info', 'json');
+logger.info({ spanId: span.spanId, model: span.model }, 'Processing span');
 ```
 
 ## Exports
 
 ### Domain Types
 
-| Export | Description |
-|--------|-------------|
-| `PriceEntry` | Pricing for a single model: `inputTokenPrice`, `outputTokenPrice`, optional `cacheReadPrice`, `cacheCreationPrice`, `effectiveDate` |
-| `CostBreakdown` | Computed costs: `inputCostUsd`, `outputCostUsd`, optional `cacheReadCostUsd`, `cacheCreationCostUsd` |
-| `CostSpan` | Normalized span: `spanId`, `traceId`, `provider`, `model`, `inputTokens`, `outputTokens`, `cacheReadTokens?`, `cacheCreationTokens?`, `costUsd`, `costBreakdown`, `telemetry`, `timestamp`, `startTime`, `endTime`, `durationMs`, `status`, `errorMessage?` |
-| `AggregationKey` | `{ provider, model, environment?, ns? }` — key for grouping spans by dimensions |
-| `TelemetryContext` | Deployment metadata: `environment?`, `ns` (namespace), `service?` |
+| Export             | Description                                                                                                                                                                                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PriceEntry`       | Pricing for a single model: `inputTokenPrice`, `outputTokenPrice`, optional `cacheReadPrice`, `cacheCreationPrice`, `effectiveDate`                                                                                                                         |
+| `CostBreakdown`    | Computed costs: `inputCostUsd`, `outputCostUsd`, optional `cacheReadCostUsd`, `cacheCreationCostUsd`                                                                                                                                                        |
+| `CostSpan`         | Normalized span: `spanId`, `traceId`, `provider`, `model`, `inputTokens`, `outputTokens`, `cacheReadTokens?`, `cacheCreationTokens?`, `costUsd`, `costBreakdown`, `telemetry`, `timestamp`, `startTime`, `endTime`, `durationMs`, `status`, `errorMessage?` |
+| `AggregationKey`   | `{ provider, model, environment?, ns? }` — key for grouping spans by dimensions                                                                                                                                                                             |
+| `TelemetryContext` | Deployment metadata: `environment?`, `ns` (namespace), `service?`                                                                                                                                                                                           |
 
 ### Zod Schemas
 
-| Export | Description |
-|--------|-------------|
-| `PriceEntrySchema` | Validates pricing entries — positive token prices, ISO 8601 effective date |
-| `CostSpanSchema` | Validates span structure with nested cost breakdown and telemetry context |
-| `ConfigSchema` | Full configuration validation — pricing, metrics, export, and logging sections |
+| Export             | Description                                                                    |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `PriceEntrySchema` | Validates pricing entries — positive token prices, ISO 8601 effective date     |
+| `CostSpanSchema`   | Validates span structure with nested cost breakdown and telemetry context      |
+| `ConfigSchema`     | Full configuration validation — pricing, metrics, export, and logging sections |
 
 ### GenAI Semantic Conventions
 
-| Export | Attribute Name |
-|--------|---------------|
-| `GEN_AI_SYSTEM` | `gen_ai.system` |
-| `GEN_AI_REQUEST_MODEL` | `gen_ai.request.model` |
-| `GEN_AI_USAGE_INPUT_TOKENS` | `gen_ai.usage.input_tokens` |
-| `GEN_AI_USAGE_OUTPUT_TOKENS` | `gen_ai.usage.output_tokens` |
-| `GEN_AI_USAGE_CACHE_READ_TOKENS` | `gen_ai.usage.cache_read_input_tokens` |
+| Export                               | Attribute Name                             |
+| ------------------------------------ | ------------------------------------------ |
+| `GEN_AI_SYSTEM`                      | `gen_ai.system`                            |
+| `GEN_AI_REQUEST_MODEL`               | `gen_ai.request.model`                     |
+| `GEN_AI_USAGE_INPUT_TOKENS`          | `gen_ai.usage.input_tokens`                |
+| `GEN_AI_USAGE_OUTPUT_TOKENS`         | `gen_ai.usage.output_tokens`               |
+| `GEN_AI_USAGE_CACHE_READ_TOKENS`     | `gen_ai.usage.cache_read_input_tokens`     |
 | `GEN_AI_USAGE_CACHE_CREATION_TOKENS` | `gen_ai.usage.cache_creation_input_tokens` |
-| `SEMCONV_VERSION` | Pinned semantic conventions version |
+| `SEMCONV_VERSION`                    | Pinned semantic conventions version        |
 
 ### Constants
 
-| Export | Value | Description |
-|--------|-------|-------------|
-| `TOKENS_PER_UNIT` | `1000000` | Tokens per pricing unit (1M) |
-| `roundTo(value, decimals)` | Function | Round a number to N decimal places |
+| Export                     | Value     | Description                        |
+| -------------------------- | --------- | ---------------------------------- |
+| `TOKENS_PER_UNIT`          | `1000000` | Tokens per pricing unit (1M)       |
+| `roundTo(value, decimals)` | Function  | Round a number to N decimal places |
 
 ### Logging
 
-| Export | Description |
-|--------|-------------|
-| `createLogger(level, format)` | Pino logger factory — accepts `"debug" | "info" | "warn" | "error"` and `"json" | "text"` |
+| Export                        | Description                            |
+| ----------------------------- | -------------------------------------- |
+| `createLogger(level, format)` | Pino logger factory — accepts `"debug" | "info" | "warn" | "error"`and`"json" | "text"` |
 
 ### Utilities
 
-| Export | Description |
-|--------|-------------|
+| Export                   | Description                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------- |
 | `parseIntervalMs(value)` | Parse a duration string (`"24h"`, `"5m"`, `"30s"`, `"1h30m"`) into milliseconds |
 
 ## Usage Pattern
@@ -97,7 +97,7 @@ logger.info({ spanId: span.spanId, model: span.model }, "Processing span");
 Every schema export has a matching type export. Use the schema for runtime validation and the type for compile-time checking:
 
 ```typescript
-import { PriceEntrySchema, type PriceEntry } from "@reaatech/otel-cost-exporter-core";
+import { PriceEntrySchema, type PriceEntry } from '@reaatech/otel-cost-exporter-core';
 
 // Parse at the boundary — throws ZodError on invalid data
 function validatePrice(raw: unknown): PriceEntry {

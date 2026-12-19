@@ -68,7 +68,7 @@ This security review checklist provides comprehensive guidelines for ensuring th
 
 ```bash
 # Run dependency vulnerability scan
-pnpm audit --audit-level=high
+pnpm audit --audit-level=low
 
 # Container image scanning
 trivy fs .
@@ -90,7 +90,7 @@ grype .
 pnpm install --frozen-lockfile
 
 # Audit dependencies for known CVEs
-pnpm audit --audit-level=high
+pnpm audit --audit-level=low
 ```
 
 ### Container Security
@@ -189,16 +189,16 @@ spec:
         fsGroup: 1000
 
       containers:
-      - name: otel-cost-exporter
-        securityContext:
-          # Read-only root filesystem
-          readOnlyRootFilesystem: true
-          # Don't allow privilege escalation
-          allowPrivilegeEscalation: false
-          # Drop all capabilities
-          capabilities:
-            drop:
-              - ALL
+        - name: otel-cost-exporter
+          securityContext:
+            # Read-only root filesystem
+            readOnlyRootFilesystem: true
+            # Don't allow privilege escalation
+            allowPrivilegeEscalation: false
+            # Drop all capabilities
+            capabilities:
+              drop:
+                - ALL
 ```
 
 #### Network Policies
@@ -311,11 +311,7 @@ import { PricingTableSchema } from './schemas.js';
  * Verify table integrity via SHA-256 hash or signature.
  * Ensures the pricing table hasn't been tampered with.
  */
-export function verifyTableSignature(
-  table: Buffer,
-  signature: Buffer,
-  publicKey: string,
-): boolean {
+export function verifyTableSignature(table: Buffer, signature: Buffer, publicKey: string): boolean {
   const hash = createHash('sha256').update(table).digest('hex');
   return crypto.verify(
     'sha256',
@@ -389,7 +385,7 @@ audit:
 pnpm lint
 
 # Run dependency audit
-pnpm audit --audit-level=high
+pnpm audit --audit-level=low
 
 # TypeScript type-checking catches many bugs at compile time
 pnpm typecheck
@@ -408,6 +404,7 @@ pnpm test:coverage
 ```
 
 For fuzzing and mutation testing, consider:
+
 - `jsfuzz` for property-based/fuzz testing of critical parsing paths
 - Manual injection testing via debug endpoints (see Penetration Testing below)
 
@@ -511,14 +508,14 @@ curl http://localhost:8888/admin/config
 
 ### Tools
 
-| Tool | Purpose |
-|------|---------|
-| `pnpm audit` | Dependency vulnerability scanning |
-| Biome | Static code analysis and formatting |
-| `trivy` | Container scanning |
-| `grype` | SBOM and vulnerability scanning |
-| `zod` | Runtime schema validation of all inputs |
-| OWASP ZAP | Dynamic security testing |
+| Tool         | Purpose                                 |
+| ------------ | --------------------------------------- |
+| `pnpm audit` | Dependency vulnerability scanning       |
+| Biome        | Static code analysis and formatting     |
+| `trivy`      | Container scanning                      |
+| `grype`      | SBOM and vulnerability scanning         |
+| `zod`        | Runtime schema validation of all inputs |
+| OWASP ZAP    | Dynamic security testing                |
 
 ### References
 
@@ -541,7 +538,7 @@ curl http://localhost:8888/admin/config
 
 ```bash
 # Audit for security vulnerabilities
-pnpm audit --audit-level=high
+pnpm audit --audit-level=low
 
 # Apply security patches
 pnpm update

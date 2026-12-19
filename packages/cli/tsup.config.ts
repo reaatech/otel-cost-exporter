@@ -7,7 +7,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 };
 
 export default defineConfig({
-  entry: ['src/cli.ts'],
+  entry: ['src/index.ts', 'src/cli.ts'],
   format: ['cjs', 'esm'],
   dts: true,
   clean: true,

@@ -11,31 +11,31 @@ This skill provides guidelines for maintaining documentation across the otel-cos
 
 ## Documentation Map
 
-| Document | Audience | Update Trigger |
-|----------|----------|---------------|
-| `README.md` | First-time visitors, evaluators | New features, API changes, major releases |
-| `ARCHITECTURE.md` | Contributors, code reviewers | Structural changes, new packages, cross-package data flow |
-| `DEV_PLAN.md` | Contributors, maintainers | Phase progress, new phases |
-| `AGENTS.md` | AI agents, contributors | Code style changes, new patterns, package structure changes |
-| `CONTRIBUTING.md` | Contributors | Process changes, new tooling, monorepo workflow changes |
-| `CHANGELOG.md` | All users | Every release (auto-generated per package by Changesets) |
-| `docs/configuration.md` | Operators | New config options |
-| `docs/pricing-tables.md` | Operators, contributors | New providers, pricing model changes |
-| `docs/getting-started.md` | New users | Onboarding friction points, package installation changes |
-| `docs/troubleshooting.md` | Operators | New common issues, new debug endpoints |
-| `skills/*.md` | AI agents, contributors | New procedures, process changes |
-| `packages/*/README.md` | Package consumers | API changes, new exports in a package |
-| JSDoc (in package source) | Developers | New functions/types, behavior changes |
+| Document                  | Audience                        | Update Trigger                                              |
+| ------------------------- | ------------------------------- | ----------------------------------------------------------- |
+| `README.md`               | First-time visitors, evaluators | New features, API changes, major releases                   |
+| `ARCHITECTURE.md`         | Contributors, code reviewers    | Structural changes, new packages, cross-package data flow   |
+| `DEV_PLAN.md`             | Contributors, maintainers       | Phase progress, new phases                                  |
+| `AGENTS.md`               | AI agents, contributors         | Code style changes, new patterns, package structure changes |
+| `CONTRIBUTING.md`         | Contributors                    | Process changes, new tooling, monorepo workflow changes     |
+| `CHANGELOG.md`            | All users                       | Every release (auto-generated per package by Changesets)    |
+| `docs/configuration.md`   | Operators                       | New config options                                          |
+| `docs/pricing-tables.md`  | Operators, contributors         | New providers, pricing model changes                        |
+| `docs/getting-started.md` | New users                       | Onboarding friction points, package installation changes    |
+| `docs/troubleshooting.md` | Operators                       | New common issues, new debug endpoints                      |
+| `skills/*.md`             | AI agents, contributors         | New procedures, process changes                             |
+| `packages/*/README.md`    | Package consumers               | API changes, new exports in a package                       |
+| JSDoc (in package source) | Developers                      | New functions/types, behavior changes                       |
 
 ## Monorepo Package Paths
 
-| Package | npm Name | Source Path | Docs Path |
-|---------|----------|-------------|-----------|
-| Core | `@reaatech/otel-cost-exporter-core` | `packages/core/src/` | `packages/core/` |
-| Pricing | `@reaatech/otel-cost-exporter-pricing` | `packages/pricing/src/` | `packages/pricing/` |
+| Package    | npm Name                                  | Source Path                | Docs Path              |
+| ---------- | ----------------------------------------- | -------------------------- | ---------------------- |
+| Core       | `@reaatech/otel-cost-exporter-core`       | `packages/core/src/`       | `packages/core/`       |
+| Pricing    | `@reaatech/otel-cost-exporter-pricing`    | `packages/pricing/src/`    | `packages/pricing/`    |
 | Calculator | `@reaatech/otel-cost-exporter-calculator` | `packages/calculator/src/` | `packages/calculator/` |
-| Exporter | `@reaatech/otel-cost-exporter` | `packages/exporter/src/` | `packages/exporter/` |
-| CLI | `@reaatech/otel-cost-exporter-cli` | `packages/cli/src/` | `packages/cli/` |
+| Exporter   | `@reaatech/otel-cost-exporter`            | `packages/exporter/src/`   | `packages/exporter/`   |
+| CLI        | `@reaatech/otel-cost-exporter-cli`        | `packages/cli/src/`        | `packages/cli/`        |
 
 When referencing source files in documentation and code examples, use workspace package names for imports (e.g., `@reaatech/otel-cost-exporter-core`) rather than path aliases (`@/`). Internal imports within a package may use relative paths.
 
@@ -59,36 +59,46 @@ One-line description.
 [Badges: npm version, build status, coverage, license]
 
 ## Problem Statement
+
 1-2 sentences on what this solves.
 
 ## Features
+
 - Bullet list of capabilities
 
 ## Quick Start
-```code block that works```
+
+`code block that works`
 
 ## Packages
+
 Table of monorepo packages and their npm names
 
 ## Documentation
+
 - Links to docs/ and ARCHITECTURE.md
 
 ## Supported Providers
+
 Table of providers and models
 
 ## Configuration
+
 Minimal working config example
 
 ## Contributing
+
 Brief + link to CONTRIBUTING.md
 
 ## License
+
 License name + link to LICENSE
 ```
 
 ## ARCHITECTURE.md Standards
 
 Update when:
+
 - Package responsibilities change
 - New deployment patterns added
 - Cross-package data flow changes
@@ -110,6 +120,7 @@ Update when:
 ## DEV_PLAN.md Standards
 
 Update when:
+
 - Phase completed: mark phase items `[x]`
 - New phase added: append to end
 - Phase timeline changes: update dates
@@ -117,6 +128,7 @@ Update when:
 ### Structure
 
 Each phase must include:
+
 - Phase number and week range
 - Bullet-point tasks with checkboxes `[ ]`
 - Dependencies on prior phases noted
@@ -155,7 +167,7 @@ Every exported function, type, interface, and class must have JSDoc. This applie
 
 ### Function Documentation
 
-```typescript
+````typescript
 /**
  * Calculates the cost for a given model and token counts.
  *
@@ -182,7 +194,7 @@ export function calculateCost(
 ): CostBreakdown {
   // ...
 }
-```
+````
 
 ### Interface Documentation
 
@@ -235,12 +247,13 @@ Each skill file must include:
 ## Procedure
 
 ### Step 1: [Name]
+
 [Details with code blocks]
 
 ## Troubleshooting
 
 | Issue | Cause | Solution |
-|-------|-------|----------|
+| ----- | ----- | -------- |
 
 ## Best Practices
 

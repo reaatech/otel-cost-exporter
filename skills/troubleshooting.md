@@ -14,14 +14,14 @@ This comprehensive troubleshooting guide helps diagnose and resolve common issue
 
 ## Quick Reference
 
-| Symptom | Likely Cause | Quick Fix |
-|---------|--------------|-----------|
+| Symptom                | Likely Cause               | Quick Fix                                       |
+| ---------------------- | -------------------------- | ----------------------------------------------- |
 | "unknown model" errors | Model not in pricing table | Add model to pricing table or set default price |
-| High memory usage | Cache too large | Reduce cache size in config |
-| Export failures | Network issues | Check connectivity, increase retry count |
-| Slow processing | No batching | Enable batch processing in config |
-| Incorrect costs | Wrong pricing | Update pricing table |
-| Missing metrics | Span attributes missing | Check instrumentation |
+| High memory usage      | Cache too large            | Reduce cache size in config                     |
+| Export failures        | Network issues             | Check connectivity, increase retry count        |
+| Slow processing        | No batching                | Enable batch processing in config               |
+| Incorrect costs        | Wrong pricing              | Update pricing table                            |
+| Missing metrics        | Span attributes missing    | Check instrumentation                           |
 
 ## Debug Mode
 
@@ -75,16 +75,19 @@ curl http://localhost:8888/debug/spans
 ### 1. Unknown Model Errors
 
 **Error Message:**
+
 ```
 {"level":30,"msg":"unknown model","model":"gpt-4-turbo-2024-01-01","provider":"unknown"}
 ```
 
 **Causes:**
+
 - Model not in pricing table
 - Model name mismatch (alias not configured)
 - Provider detection failed
 
 **Diagnosis:**
+
 ```bash
 # Check if model exists in pricing table (now under packages/pricing/)
 rg "gpt-4-turbo-2024-01-01" packages/pricing/pricing-tables/
@@ -98,7 +101,9 @@ curl -X POST http://localhost:8888/debug/pricing \
 ```
 
 **Solutions:**
+
 1. **Add model to pricing table**
+
    ```yaml
    # packages/pricing/pricing-tables/openai.yaml
    providers:
@@ -110,6 +115,7 @@ curl -X POST http://localhost:8888/debug/pricing \
    ```
 
 2. **Add model alias**
+
    ```typescript
    // packages/calculator/src/normalizer.ts
    const MODEL_ALIASES: Record<string, string> = {
@@ -118,6 +124,7 @@ curl -X POST http://localhost:8888/debug/pricing \
    ```
 
 3. **Set default price**
+
    ```yaml
    # config.yaml
    cost_exporter:
@@ -128,11 +135,13 @@ curl -X POST http://localhost:8888/debug/pricing \
 ### 2. High Memory Usage
 
 **Symptoms:**
+
 - Memory usage growing over time (RSS seen via `process.memoryUsage()`)
 - OOM kills
 - Slow performance from GC pressure
 
 **Diagnosis:**
+
 ```bash
 # Run with the Node.js inspector to capture a heap snapshot
 node --inspect-brk --enable-source-maps packages/cli/dist/cli.js serve --config=config.yaml
@@ -148,7 +157,9 @@ curl http://localhost:8888/metrics | grep memory
 ```
 
 **Solutions:**
+
 1. **Reduce cache size**
+
    ```yaml
    # config.yaml
    cost_exporter:
@@ -158,6 +169,7 @@ curl http://localhost:8888/metrics | grep memory
    ```
 
 2. **Enable memory limits**
+
    ```yaml
    # config.yaml
    cost_exporter:
@@ -166,6 +178,7 @@ curl http://localhost:8888/metrics | grep memory
    ```
 
 3. **Tune batch processing**
+
    ```yaml
    # config.yaml
    cost_exporter:
@@ -177,17 +190,20 @@ curl http://localhost:8888/metrics | grep memory
 ### 3. Export Failures
 
 **Error Message:**
+
 ```
 {"level":50,"msg":"export failed","error":"connection refused","endpoint":"http://prometheus:9090"}
 ```
 
 **Causes:**
+
 - Network connectivity issues
 - Export endpoint unavailable
 - Authentication failures
 - Timeout issues
 
 **Diagnosis:**
+
 ```bash
 # Test endpoint connectivity
 curl -v http://prometheus:9090/api/v1/write
@@ -200,7 +216,9 @@ kubectl logs -f deployment/otel-cost-exporter | grep export
 ```
 
 **Solutions:**
+
 1. **Check network connectivity**
+
    ```bash
    # Test DNS resolution
    nslookup prometheus
@@ -210,6 +228,7 @@ kubectl logs -f deployment/otel-cost-exporter | grep export
    ```
 
 2. **Increase retry configuration**
+
    ```yaml
    # config.yaml
    cost_exporter:
@@ -221,6 +240,7 @@ kubectl logs -f deployment/otel-cost-exporter | grep export
    ```
 
 3. **Enable export buffering**
+
    ```yaml
    # config.yaml
    cost_exporter:
@@ -233,11 +253,13 @@ kubectl logs -f deployment/otel-cost-exporter | grep export
 ### 4. Slow Processing
 
 **Symptoms:**
+
 - High latency in span processing
 - Backlog of unprocessed spans
 - Timeout errors
 
 **Diagnosis:**
+
 ```bash
 # Check processing metrics
 curl http://localhost:8888/metrics | grep process
@@ -253,7 +275,9 @@ curl http://localhost:8888/debug/queue
 ```
 
 **Solutions:**
+
 1. **Enable batch processing**
+
    ```yaml
    # config.yaml
    cost_exporter:
@@ -265,6 +289,7 @@ curl http://localhost:8888/debug/queue
    ```
 
 2. **Increase worker count**
+
    ```yaml
    # config.yaml
    cost_exporter:
@@ -273,6 +298,7 @@ curl http://localhost:8888/debug/queue
    ```
 
 3. **Optimize pricing lookups**
+
    ```yaml
    # config.yaml
    cost_exporter:
@@ -285,11 +311,13 @@ curl http://localhost:8888/debug/queue
 ### 5. Incorrect Cost Calculations
 
 **Symptoms:**
+
 - Costs don't match expected values
 - Discrepancy with provider bills
 - Negative or zero costs
 
 **Diagnosis:**
+
 ```bash
 # Test cost calculation via debug endpoint
 curl -X POST http://localhost:8888/debug/calculate \
@@ -304,7 +332,9 @@ curl http://localhost:8888/debug/span/parse \
 ```
 
 **Solutions:**
+
 1. **Update pricing table**
+
    ```bash
    # Fetch latest pricing
    pnpm generate-pricing
@@ -314,6 +344,7 @@ curl http://localhost:8888/debug/span/parse \
    ```
 
 2. **Check calculation formula**
+
    ```typescript
    // Verify in packages/calculator/src/calculator.ts
    const TOKENS_PER_UNIT = 1_000_000;
@@ -334,6 +365,7 @@ curl http://localhost:8888/debug/span/parse \
    ```
 
 3. **Verify token counts**
+
    ```yaml
    # Ensure spans have correct attributes
    gen_ai.usage.input_tokens: 1000   # Must be number
@@ -343,11 +375,13 @@ curl http://localhost:8888/debug/span/parse \
 ### 6. Missing Metrics
 
 **Symptoms:**
+
 - No metrics exported
 - Metrics endpoint returns empty
 - Prometheus shows no data
 
 **Diagnosis:**
+
 ```bash
 # Check metrics endpoint
 curl http://localhost:8888/metrics
@@ -360,7 +394,9 @@ curl http://localhost:8888/debug/config
 ```
 
 **Solutions:**
+
 1. **Check span attributes**
+
    ```yaml
    # Required attributes in spans:
    gen_ai.request.model: "gpt-4"
@@ -369,6 +405,7 @@ curl http://localhost:8888/debug/config
    ```
 
 2. **Verify export configuration**
+
    ```yaml
    # config.yaml
    cost_exporter:
@@ -379,6 +416,7 @@ curl http://localhost:8888/debug/config
    ```
 
 3. **Check processor pipeline**
+
    ```yaml
    # For OTel Collector configuration
    service:
@@ -560,24 +598,24 @@ otel-cost-exporter uses Pino for structured JSON logging. The logger is configur
 
 ### Log Levels
 
-| Level | Pino Value | When to Use |
-|-------|-----------|-------------|
-| DEBUG | 20 | Detailed troubleshooting, development |
-| INFO | 30 | Normal operation, startup, periodic summaries |
-| WARN | 40 | Recoverable issues, fallbacks used |
-| ERROR | 50 | Failures that need attention |
-| FATAL | 60 | Unrecoverable failures requiring restart |
+| Level | Pino Value | When to Use                                   |
+| ----- | ---------- | --------------------------------------------- |
+| DEBUG | 20         | Detailed troubleshooting, development         |
+| INFO  | 30         | Normal operation, startup, periodic summaries |
+| WARN  | 40         | Recoverable issues, fallbacks used            |
+| ERROR | 50         | Failures that need attention                  |
+| FATAL | 60         | Unrecoverable failures requiring restart      |
 
 ### Key Log Messages
 
-| Message | Meaning | Action |
-|---------|---------|--------|
-| `"span processed"` | Successful span processing | None |
-| `"unknown model"` | Model not in pricing table | Add model or set default |
-| `"cache miss"` | Pricing not in cache | Normal, will be cached |
-| `"export failed"` | Metrics export failed | Check connectivity |
-| `"pricing updated"` | Pricing table reloaded | None |
-| `"config reloaded"` | Configuration reloaded | Verify changes |
+| Message             | Meaning                    | Action                   |
+| ------------------- | -------------------------- | ------------------------ |
+| `"span processed"`  | Successful span processing | None                     |
+| `"unknown model"`   | Model not in pricing table | Add model or set default |
+| `"cache miss"`      | Pricing not in cache       | Normal, will be cached   |
+| `"export failed"`   | Metrics export failed      | Check connectivity       |
+| `"pricing updated"` | Pricing table reloaded     | None                     |
+| `"config reloaded"` | Configuration reloaded     | Verify changes           |
 
 ## Getting Help
 
@@ -599,22 +637,26 @@ otel-cost-exporter uses Pino for structured JSON logging. The logger is configur
 When reporting issues, include:
 
 1. **Version information**
+
    ```bash
    otel-cost-exporter --version
    ```
 
 2. **Configuration** (sanitized)
+
    ```yaml
    # Share relevant config sections
    ```
 
 3. **Logs**
+
    ```bash
    # Collect recent logs
    kubectl logs --tail=100 deployment/otel-cost-exporter
    ```
 
 4. **Metrics**
+
    ```bash
    # Export current metrics
    curl http://localhost:8888/metrics > metrics.txt

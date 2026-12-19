@@ -19,13 +19,10 @@ function hrTimeToMs(hrTime: [number, number]): number {
   return hrTime[0] * 1000 + hrTime[1] / 1e6;
 }
 
-function parseIntAttribute(value: unknown): number {
+function parseTokenAttribute(value: unknown): number {
   if (typeof value === 'number') return value;
-  if (typeof value === 'string') {
-    const parsed = Number.parseInt(value, 10);
-    return Number.isNaN(parsed) ? 0 : parsed;
-  }
-  return 0;
+  if (typeof value === 'string' && value.trim() !== '') return Number(value);
+  return Number.NaN;
 }
 
 export function spanToCostSpan(span: ReadableSpan): CostSpan | null {
@@ -44,11 +41,20 @@ export function spanToCostSpan(span: ReadableSpan): CostSpan | null {
     return null;
   }
 
-  const inputTokens = parseIntAttribute(rawInputTokens);
-  const outputTokens = parseIntAttribute(rawOutputTokens);
+  const inputTokens = rawInputTokens === undefined ? 0 : parseTokenAttribute(rawInputTokens);
+  const outputTokens = rawOutputTokens === undefined ? 0 : parseTokenAttribute(rawOutputTokens);
 
   const cacheReadTokensRaw = attrs[GEN_AI_USAGE_CACHE_READ_TOKENS];
   const cacheCreationTokensRaw = attrs[GEN_AI_USAGE_CACHE_CREATION_TOKENS];
+
+  const cacheReadTokens =
+    cacheReadTokensRaw !== undefined ? parseTokenAttribute(cacheReadTokensRaw) : undefined;
+  const cacheCreationTokens =
+    cacheCreationTokensRaw !== undefined ? parseTokenAttribute(cacheCreationTokensRaw) : undefined;
+  const tokenCounts = [inputTokens, outputTokens, cacheReadTokens ?? 0, cacheCreationTokens ?? 0];
+  if (tokenCounts.some((count) => !Number.isSafeInteger(count) || count < 0)) {
+    return null;
+  }
 
   const resourceAttrs = span.resource.attributes;
   const serviceName = (resourceAttrs?.['service.name'] as string | undefined) ?? '';
@@ -68,10 +74,8 @@ export function spanToCostSpan(span: ReadableSpan): CostSpan | null {
     model,
     inputTokens,
     outputTokens,
-    cacheReadTokens:
-      cacheReadTokensRaw !== undefined ? parseIntAttribute(cacheReadTokensRaw) : undefined,
-    cacheCreationTokens:
-      cacheCreationTokensRaw !== undefined ? parseIntAttribute(cacheCreationTokensRaw) : undefined,
+    cacheReadTokens,
+    cacheCreationTokens,
     costUsd: 0,
     costBreakdown: {
       inputCostUsd: 0,

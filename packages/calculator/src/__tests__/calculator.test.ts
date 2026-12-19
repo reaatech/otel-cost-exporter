@@ -21,6 +21,19 @@ describe('calculateCost', () => {
     expect(result.outputCostUsd).toBe(0);
   });
 
+  it('rejects negative, fractional, non-finite, and unsafe token counts', () => {
+    for (const value of [
+      -1,
+      1.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.MAX_SAFE_INTEGER + 1,
+    ]) {
+      expect(() => calculateCost(gpt4Entry, value, 0)).toThrow('non-negative safe integers');
+      expect(() => calculateCost(gpt4Entry, 0, 0, value)).toThrow('non-negative safe integers');
+    }
+  });
+
   it('should handle zero input tokens with positive output tokens', () => {
     const result = calculateCost(gpt4Entry, 0, 500_000);
     expect(result.inputCostUsd).toBe(0);
