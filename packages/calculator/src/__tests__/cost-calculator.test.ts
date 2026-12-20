@@ -115,6 +115,20 @@ describe('createCostCalculator', () => {
     }).toThrow('Token counts must be non-negative');
   });
 
+  it('rejects fractional, non-finite, unsafe, and invalid cache token counts', () => {
+    for (const value of [1.5, Number.NaN, Number.POSITIVE_INFINITY, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() => calculator.calculate('gpt-4', value, 0, { provider: 'openai' })).toThrow(
+        'non-negative safe integers',
+      );
+    }
+    expect(() =>
+      calculator.calculate('gpt-4', 100, 0, { provider: 'openai', cacheReadTokens: -1 }),
+    ).toThrow('non-negative safe integers');
+    expect(() =>
+      calculator.calculate('gpt-4', 100, 0, { provider: 'openai', cacheCreationTokens: 0.5 }),
+    ).toThrow('non-negative safe integers');
+  });
+
   it('should return zero costs for zero tokens', () => {
     const result: CostResult = calculator.calculate('gpt-4', 0, 0, {
       provider: 'openai',

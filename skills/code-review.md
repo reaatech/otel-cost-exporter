@@ -96,16 +96,16 @@ This skill provides a structured code review checklist for the otel-cost-exporte
 
 ## Common Anti-Patterns to Watch For
 
-| Anti-Pattern | Why It's Bad | What to Suggest |
-|-------------|--------------|-----------------|
-| `any` type in production code | Nullifies type safety | Use `unknown` + type guard, or proper generic |
-| `console.log` in production | Uncontrolled output | Use `pino` logger with appropriate level |
-| Catching and swallowing errors | Hides problems | Log and re-throw, or handle explicitly |
-| Mutating input parameters | Surprising side effects | Clone or use immutable patterns |
-| Hardcoded pricing values | Stale data | Load from bundled pricing tables |
-| Synchronous file I/O | Blocks event loop | Use `fs/promises` or async patterns |
-| No timeout on fetch | Hangs on slow endpoints | Add `AbortController` with configurable timeout |
-| Double-await in hot path | Unnecessary microtick | Await once, reuse result |
+| Anti-Pattern                   | Why It's Bad            | What to Suggest                                 |
+| ------------------------------ | ----------------------- | ----------------------------------------------- |
+| `any` type in production code  | Nullifies type safety   | Use `unknown` + type guard, or proper generic   |
+| `console.log` in production    | Uncontrolled output     | Use `pino` logger with appropriate level        |
+| Catching and swallowing errors | Hides problems          | Log and re-throw, or handle explicitly          |
+| Mutating input parameters      | Surprising side effects | Clone or use immutable patterns                 |
+| Hardcoded pricing values       | Stale data              | Load from bundled pricing tables                |
+| Synchronous file I/O           | Blocks event loop       | Use `fs/promises` or async patterns             |
+| No timeout on fetch            | Hangs on slow endpoints | Add `AbortController` with configurable timeout |
+| Double-await in hot path       | Unnecessary microtick   | Await once, reuse result                        |
 
 ## PR Comment Templates
 

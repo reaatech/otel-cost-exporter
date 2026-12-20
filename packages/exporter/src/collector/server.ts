@@ -18,7 +18,12 @@ export interface HealthServer {
 
 const DEFAULT_PORT = 8889;
 
-export function createHealthServer(): HealthServer {
+export interface HealthServerOptions {
+  debug?: boolean;
+}
+
+export function createHealthServer(options: HealthServerOptions = {}): HealthServer {
+  const debugEnabled = options.debug ?? process.env.NODE_ENV !== 'production';
   let server: http.Server | null = null;
   const startTime = Date.now();
   let debugInfo: DebugInfo = { uptime: 0, spansProcessed: 0, spansDropped: 0 };
@@ -46,6 +51,12 @@ export function createHealthServer(): HealthServer {
     if (url === '/ready') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ status: 'ready' }));
+      return;
+    }
+
+    if (url.startsWith('/debug') && !debugEnabled) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Not found' }));
       return;
     }
 

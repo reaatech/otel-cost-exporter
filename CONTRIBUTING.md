@@ -51,11 +51,13 @@ Examples of unacceptable behavior:
 
 1. Fork the repository on GitHub
 2. Clone your fork locally:
+
    ```bash
    git clone https://github.com/your-username/otel-cost-exporter.git
    cd otel-cost-exporter
    ```
 3. Add the upstream remote:
+
    ```bash
    git remote add upstream https://github.com/reaatech/otel-cost-exporter.git
    ```
@@ -172,12 +174,14 @@ You can help by reviewing pull requests:
 ### Before Submitting
 
 1. **Update your branch**:
+
    ```bash
    git fetch upstream
    git rebase upstream/main
    ```
 
 2. **Run all checks**:
+
    ```bash
    make pre-commit
    ```
@@ -189,6 +193,7 @@ You can help by reviewing pull requests:
 ### Creating the PR
 
 1. Push your branch:
+
    ```bash
    git push origin feature/your-feature
    ```
@@ -259,13 +264,13 @@ Testing framework: Vitest 2+ with `@vitest/coverage-v8`. See [AGENTS.md](AGENTS.
 
 ### Test Coverage Requirements
 
-| Component | Minimum Coverage |
-|-----------|-----------------|
-| Core calculation | 95% |
-| Pricing tables | 90% |
-| Configuration | 85% |
-| Exporters | 80% |
-| Overall | 85% |
+| Component        | Minimum Coverage |
+| ---------------- | ---------------- |
+| Core calculation | 95%              |
+| Pricing tables   | 90%              |
+| Configuration    | 85%              |
+| Exporters        | 80%              |
+| Overall          | 85%              |
 
 ### Running Tests
 

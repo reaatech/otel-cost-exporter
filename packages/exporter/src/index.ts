@@ -1,4 +1,9 @@
-export type { CollectorService, DebugInfo, HealthServer } from './collector/index.js';
+export type {
+  CollectorService,
+  DebugInfo,
+  HealthServer,
+  HealthServerOptions,
+} from './collector/index.js';
 export { createCollectorService, createHealthServer } from './collector/index.js';
 export type {
   Config,

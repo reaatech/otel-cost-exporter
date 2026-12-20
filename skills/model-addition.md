@@ -56,6 +56,7 @@ Before adding a new model/provider, collect:
 ### Step 1: Create Pricing Table Entry
 
 1. **Locate or create provider pricing file**
+
    ```bash
    # Check if provider file exists
    ls packages/pricing/pricing-tables/
@@ -65,6 +66,7 @@ Before adding a new model/provider, collect:
    ```
 
 2. **Add model pricing**
+
    ```yaml
    # packages/pricing/pricing-tables/new-provider.yaml
    version: "2024.01"
@@ -92,53 +94,55 @@ Before adding a new model/provider, collect:
 
 Provider detection should rely on `gen_ai.system` as the primary signal. Model name pattern matching from `gen_ai.request.model` is a fallback.
 
- 1. **Edit normalizer configuration**
-    ```typescript
-    // packages/calculator/src/normalizer.ts
+1. **Edit normalizer configuration**
 
-    /**
-     * Maps gen_ai.system values to canonical provider keys.
-     * This is the primary signal for provider detection.
-     */
-    const SYSTEM_PROVIDERS = new Map<string, string>([
-      // ... existing entries
-      ['new-provider', 'new-provider'],
-    ]);
+   ```typescript
+   // packages/calculator/src/normalizer.ts
 
-    /**
-     * Known provider prefixes to strip from model names.
-     */
-    const KNOWN_PREFIXES = [
-      // ... existing entries
-      'new-provider',
-    ];
+   /**
+    * Maps gen_ai.system values to canonical provider keys.
+    * This is the primary signal for provider detection.
+    */
+   const SYSTEM_PROVIDERS = new Map<string, string>([
+     // ... existing entries
+     ['new-provider', 'new-provider'],
+   ]);
 
-    /**
-     * Fallback provider detection from model name patterns.
-     */
-    function detectProviderFromName(name: string): string | null {
-      // Add new pattern:
-      if (/^new-model-/.test(name)) return 'new-provider';
-      // ... existing patterns
-      return null;
-    }
-    ```
+   /**
+    * Known provider prefixes to strip from model names.
+    */
+   const KNOWN_PREFIXES = [
+     // ... existing entries
+     'new-provider',
+   ];
 
- 2. **Add model aliases**
-    ```typescript
-    // packages/calculator/src/normalizer.ts
+   /**
+    * Fallback provider detection from model name patterns.
+    */
+   function detectProviderFromName(name: string): string | null {
+     // Add new pattern:
+     if (/^new-model-/.test(name)) return 'new-provider';
+     // ... existing patterns
+     return null;
+   }
+   ```
 
-    const DEFAULT_ALIASES = new Map<string, string>([
-      // ... existing aliases
-      ['new-model-large', 'new-model-large'],
-      ['newmodel', 'new-model-large'],
-    ]);
+2. **Add model aliases**
 
-    export function createModelNormalizer(): ModelNormalizer {
-      const aliases = new Map(DEFAULT_ALIASES);
-      // ... rest of factory
-    }
-    ```
+   ```typescript
+   // packages/calculator/src/normalizer.ts
+
+   const DEFAULT_ALIASES = new Map<string, string>([
+     // ... existing aliases
+     ['new-model-large', 'new-model-large'],
+     ['newmodel', 'new-model-large'],
+   ]);
+
+   export function createModelNormalizer(): ModelNormalizer {
+     const aliases = new Map(DEFAULT_ALIASES);
+     // ... rest of factory
+   }
+   ```
 
 ### Step 3: Register Provider Pricing
 
@@ -161,58 +165,60 @@ export function createPricingTable(data: PricingTableData): PricingTable {
 
 ### Step 4: Add Unit Tests
 
- 1. **Create pricing tests**
-    ```typescript
-    // packages/pricing/src/__tests__/new-provider.test.ts
+1. **Create pricing tests**
 
-    import { describe, it, expect } from 'vitest';
-    import { calculateCost, type PriceEntry } from '@opencost/calculator';
-    import { loadPricingData } from '@opencost/pricing';
-    import { createPricingTable } from '@opencost/pricing';
-    import path from 'node:path';
+   ```typescript
+   // packages/pricing/src/__tests__/new-provider.test.ts
 
-    describe('NewProvider pricing', () => {
-      it('should load new-provider pricing table', async () => {
-        const data = await loadPricingData({
-          tablesDir: path.resolve(import.meta.dirname, '../pricing-tables'),
-        });
-        const table = createPricingTable(data);
+   import { describe, it, expect } from 'vitest';
+   import { calculateCost, type PriceEntry } from '@opencost/calculator';
+   import { loadPricingData } from '@opencost/pricing';
+   import { createPricingTable } from '@opencost/pricing';
+   import path from 'node:path';
 
-        const entry = table.getPrice('new-model-large', 'new-provider');
-        expect(entry).not.toBeNull();
-        expect(entry!.inputTokenPrice).toBe(10.0);
-        expect(entry!.outputTokenPrice).toBe(30.0);
-      });
-    });
-    ```
+   describe('NewProvider pricing', () => {
+     it('should load new-provider pricing table', async () => {
+       const data = await loadPricingData({
+         tablesDir: path.resolve(import.meta.dirname, '../pricing-tables'),
+       });
+       const table = createPricingTable(data);
 
- 2. **Create normalizer tests**
-    ```typescript
-    // packages/calculator/src/__tests__/normalizer.test.ts (extend existing)
+       const entry = table.getPrice('new-model-large', 'new-provider');
+       expect(entry).not.toBeNull();
+       expect(entry!.inputTokenPrice).toBe(10.0);
+       expect(entry!.outputTokenPrice).toBe(30.0);
+     });
+   });
+   ```
 
-    import { describe, it, expect, beforeEach } from 'vitest';
-    import { createModelNormalizer } from '@opencost/calculator';
-    import type { ModelNormalizer } from '@opencost/calculator';
+2. **Create normalizer tests**
 
-    describe('normalize with new provider', () => {
-      let normalizer: ModelNormalizer;
+   ```typescript
+   // packages/calculator/src/__tests__/normalizer.test.ts (extend existing)
 
-      beforeEach(() => {
-        normalizer = createModelNormalizer();
-      });
+   import { describe, it, expect, beforeEach } from 'vitest';
+   import { createModelNormalizer } from '@opencost/calculator';
+   import type { ModelNormalizer } from '@opencost/calculator';
 
-      it('should resolve new-provider system to new-provider', () => {
-        const result = normalizer.normalize('new-model-large', 'new-provider');
-        expect(result!.provider).toBe('new-provider');
-        expect(result!.canonicalName).toBe('new-model-large');
-      });
+   describe('normalize with new provider', () => {
+     let normalizer: ModelNormalizer;
 
-      it('should strip ft: prefix from new-provider models', () => {
-        const result = normalizer.normalize('ft:new-model-large', 'new-provider');
-        expect(result!.canonicalName).toBe('new-model-large');
-      });
-    });
-    ```
+     beforeEach(() => {
+       normalizer = createModelNormalizer();
+     });
+
+     it('should resolve new-provider system to new-provider', () => {
+       const result = normalizer.normalize('new-model-large', 'new-provider');
+       expect(result!.provider).toBe('new-provider');
+       expect(result!.canonicalName).toBe('new-model-large');
+     });
+
+     it('should strip ft: prefix from new-provider models', () => {
+       const result = normalizer.normalize('ft:new-model-large', 'new-provider');
+       expect(result!.canonicalName).toBe('new-model-large');
+     });
+   });
+   ```
 
 ### Step 5: Add Integration Tests
 
@@ -291,14 +297,14 @@ git push origin feature/add-new-provider
 
 ### Common Patterns to Handle
 
-| Pattern | Example Input | Normalized Output |
-|---------|---------------|-------------------|
+| Pattern         | Example Input        | Normalized Output    |
+| --------------- | -------------------- | -------------------- |
 | Provider prefix | `new-provider/model` | `new-provider/model` |
-| No prefix | `model` | `new-provider/model` |
-| Alias | `newmodel` | `new-provider/model` |
-| Version suffix | `model-v1` | `new-provider/model` |
-| Region suffix | `model-us` | `new-provider/model` |
-| Fine-tuned | `ft:model-v1` | `new-provider/model` |
+| No prefix       | `model`              | `new-provider/model` |
+| Alias           | `newmodel`           | `new-provider/model` |
+| Version suffix  | `model-v1`           | `new-provider/model` |
+| Region suffix   | `model-us`           | `new-provider/model` |
+| Fine-tuned      | `ft:model-v1`        | `new-provider/model` |
 
 ### Normalization Rules
 
@@ -352,18 +358,21 @@ export const normalizationRules: readonly NormalizationRule[] = [
 ## Testing Strategy
 
 ### Unit Tests
+
 - Test pricing lookup for each model
 - Test cost calculation with various token counts (including zero and boundary values)
 - Test model name normalization against all known aliases and edge cases
 - Test error handling for unknown models and invalid inputs
 
 ### Integration Tests
+
 - Test full span processing pipeline from raw span to cost metrics
 - Test with different export formats (Prometheus, OTLP, JSON)
 - Test label generation matches expected keys and values
 - Test aggregation behavior across multiple spans
 
 ### End-to-End Tests
+
 - Test with a real OpenTelemetry Collector instance
 - Test Prometheus scrape endpoint returns valid metric families
 - Test OTLP export to a collector or backend
@@ -376,6 +385,7 @@ export const normalizationRules: readonly NormalizationRule[] = [
 **Symptoms**: "unknown model" errors in logs
 
 **Solution**:
+
 1. Check model name in span attributes
 2. Verify normalization rules cover the raw model name
 3. Add alias to `modelAliases` if needed
@@ -386,6 +396,7 @@ export const normalizationRules: readonly NormalizationRule[] = [
 **Symptoms**: Costs don't match expected values
 
 **Solution**:
+
 1. Verify pricing table values match the official provider pricing page
 2. Check token count extraction from span attributes (`gen_ai.usage.input_tokens` / `gen_ai.usage.output_tokens`)
 3. Verify the `calculateCost` formula — costs are `(tokens / 1_000_000) * pricePerMillion`
@@ -396,6 +407,7 @@ export const normalizationRules: readonly NormalizationRule[] = [
 **Symptoms**: Model assigned to wrong provider
 
 **Solution**:
+
 1. Review provider detection: `gen_ai.system` takes precedence over pattern matching
 2. Check `systemProviders` mapping for the expected `gen_ai.system` value
 3. Verify `normalizationRules` priority order — lower numbers win
@@ -414,26 +426,31 @@ export const normalizationRules: readonly NormalizationRule[] = [
 ## Provider-Specific Considerations
 
 ### OpenAI
+
 - Handle `gpt-4`, `gpt-4-turbo`, `gpt-3.5-turbo` variants
 - Support fine-tuned model naming (`ft:` prefix)
 - Consider regional pricing differences
 
 ### Anthropic
+
 - Handle Claude model versions (claude-3-opus, claude-3-sonnet, etc.)
 - Support beta model identifiers
 - Consider context window variations
 
 ### Google
+
 - Handle Gemini model variants
 - Support Vertex AI model naming
 - Consider region-specific models
 
 ### AWS Bedrock
+
 - Handle multiple provider models (Claude, Llama, Titan)
 - Support provisioned throughput pricing
 - Consider region-specific pricing
 
 ### Azure OpenAI
+
 - Handle Azure deployment names
 - Support custom deployment names
 - Consider regional pricing differences

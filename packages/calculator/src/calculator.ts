@@ -15,6 +15,11 @@ export function calculateCost(
   cacheReadTokens = 0,
   cacheCreationTokens = 0,
 ): CostBreakdown {
+  const tokenCounts = [inputTokens, outputTokens, cacheReadTokens, cacheCreationTokens];
+  if (tokenCounts.some((count) => !Number.isSafeInteger(count) || count < 0)) {
+    throw new RangeError('Token counts must be non-negative safe integers');
+  }
+
   const billableInputTokens = Math.max(0, inputTokens - cacheReadTokens);
 
   const inputCost = (billableInputTokens / TOKENS_PER_UNIT) * entry.inputTokenPrice;

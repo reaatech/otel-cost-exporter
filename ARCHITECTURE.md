@@ -36,13 +36,13 @@ core → pricing → calculator → exporter → cli
 
 ### Package Responsibilities
 
-| Package | npm Name | Responsibility |
-|---------|----------|----------------|
-| `core` | `@reaatech/otel-cost-exporter-core` | Domain types (`CostSpan`, `PriceEntry`), Zod schemas, GenAI semantic convention attributes, constants, logger, interval utilities |
-| `pricing` | `@reaatech/otel-cost-exporter-pricing` | Bundled provider pricing tables (`openai.yaml`, `anthropic.yaml`, `google.yaml`, `aws-bedrock.yaml`, `azure.yaml`), YAML loader, table management, update handling |
-| `calculator` | `@reaatech/otel-cost-exporter-calculator` | Cost calculation engine (tokens → USD), model name normalizer with alias resolution, LRU pricing cache |
-| `exporter` | `@reaatech/otel-cost-exporter` | Span processor, metrics builder, export layer (Prometheus/OTLP/JSON), OTel SDK integration, Collector OTLP service, configuration loader & watcher |
-| `cli` | `@reaatech/otel-cost-exporter-cli` | CLI entry point (Commander-based), `serve`, `validate`, `report`, `config` commands |
+| Package      | npm Name                                  | Responsibility                                                                                                                                                     |
+| ------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core`       | `@reaatech/otel-cost-exporter-core`       | Domain types (`CostSpan`, `PriceEntry`), Zod schemas, GenAI semantic convention attributes, constants, logger, interval utilities                                  |
+| `pricing`    | `@reaatech/otel-cost-exporter-pricing`    | Bundled provider pricing tables (`openai.yaml`, `anthropic.yaml`, `google.yaml`, `aws-bedrock.yaml`, `azure.yaml`), YAML loader, table management, update handling |
+| `calculator` | `@reaatech/otel-cost-exporter-calculator` | Cost calculation engine (tokens → USD), model name normalizer with alias resolution, LRU pricing cache                                                             |
+| `exporter`   | `@reaatech/otel-cost-exporter`            | Span processor, metrics builder, export layer (Prometheus/OTLP/JSON), OTel SDK integration, Collector OTLP service, configuration loader & watcher                 |
+| `cli`        | `@reaatech/otel-cost-exporter-cli`        | CLI entry point (Commander-based), `serve`, `validate`, `report`, `config` commands                                                                                |
 
 ### Data Flow
 
@@ -125,14 +125,14 @@ Bundled pricing tables are located in `packages/pricing/pricing-tables/`:
 ```yaml
 version: "2024.01"
 last_updated: "2024-01-15T00:00:00Z"
-pricing_unit: 1000000  # all prices per 1M tokens
+pricing_unit: 1000000 # all prices per 1M tokens
 
 providers:
   openai:
     models:
       gpt-4:
-        input_token_price: 30.0    # $30 per 1M input tokens
-        output_token_price: 60.0   # $60 per 1M output tokens
+        input_token_price: 30.0 # $30 per 1M input tokens
+        output_token_price: 60.0 # $60 per 1M output tokens
         effective_date: "2024-01-01"
       gpt-4-turbo:
         input_token_price: 10.0
@@ -204,33 +204,33 @@ interface Config {
 
 interface PricingConfig {
   /** Path to custom pricing table YAML */
-  customTablePath?: string;          // env: OTEL_COST_PRICING_CUSTOM_TABLE_PATH
+  customTablePath?: string; // env: OTEL_COST_PRICING_CUSTOM_TABLE_PATH
   /** Enable automatic pricing updates */
-  autoUpdate: boolean;               // env: OTEL_COST_PRICING_AUTO_UPDATE
+  autoUpdate: boolean; // env: OTEL_COST_PRICING_AUTO_UPDATE
   /** Update check interval */
-  updateInterval: string;            // env: OTEL_COST_PRICING_UPDATE_INTERVAL
+  updateInterval: string; // env: OTEL_COST_PRICING_UPDATE_INTERVAL
   /** Remote pricing table URL */
-  updateURL?: string;                // env: OTEL_COST_PRICING_UPDATE_URL
+  updateURL?: string; // env: OTEL_COST_PRICING_UPDATE_URL
   /** Fallback price for unknown models (USD per 1M tokens) */
-  defaultPrice?: number;             // env: OTEL_COST_PRICING_DEFAULT_PRICE
+  defaultPrice?: number; // env: OTEL_COST_PRICING_DEFAULT_PRICE
 }
 
 interface MetricsConfig {
   /** Metric name prefix */
-  prefix: string;                    // env: OTEL_COST_METRICS_PREFIX
+  prefix: string; // env: OTEL_COST_METRICS_PREFIX
   /** Additional labels added to all metrics */
-  labels: Record<string, string>;    // env: OTEL_COST_METRICS_LABELS (JSON)
+  labels: Record<string, string>; // env: OTEL_COST_METRICS_LABELS (JSON)
 }
 
 interface ExportConfig {
   /** Export format: prometheus, otlp, json */
-  format: 'prometheus' | 'otlp' | 'json';  // env: OTEL_COST_EXPORT_FORMAT
+  format: 'prometheus' | 'otlp' | 'json'; // env: OTEL_COST_EXPORT_FORMAT
   /** Push interval for pull-based exports */
-  interval?: string;                  // env: OTEL_COST_EXPORT_INTERVAL
+  interval?: string; // env: OTEL_COST_EXPORT_INTERVAL
   /** Export endpoint URL */
-  endpoint?: string;                  // env: OTEL_COST_EXPORT_ENDPOINT
+  endpoint?: string; // env: OTEL_COST_EXPORT_ENDPOINT
   /** Health check port */
-  healthPort?: number;                // env: OTEL_COST_EXPORT_HEALTH_PORT
+  healthPort?: number; // env: OTEL_COST_EXPORT_HEALTH_PORT
 }
 ```
 
@@ -245,6 +245,7 @@ The service entry point is `packages/exporter/src/collector/server.ts`, invoked 
 ### GenAI Semantic Convention Version
 
 The GenAI semantic conventions are experimental in OpenTelemetry. This project:
+
 - Pins to a specific semconv version (declared in `packages/core/src/semconv/version.ts`)
 - Uses an attribute mapping layer that decouples experimental attribute names from core logic
 - Supports configuration-driven overrides: `gen_ai.request.model` → custom attribute name
@@ -253,14 +254,14 @@ The GenAI semantic conventions are experimental in OpenTelemetry. This project:
 
 The processor is designed for concurrent span processing with minimal contention in Node.js:
 
-| Component | Strategy | Rationale |
-|-----------|----------|-----------|
-| Span processing | Per-span: lock-free | Immutable span attributes, new metric allocation per span |
-| Pricing cache | In-memory `Map` with LRU eviction | Read-heavy workload (reads per span, writes on miss) |
-| Metrics aggregation | Per-instrument atomic writes via OTel SDK | The OTel SDK handles thread safety internally |
-| Export | Single async export cycle with buffered fan-in | Serializes export to avoid concurrent backend writes |
-| Pricing reload | Object reference swap | Object reference assignment is atomic in JavaScript |
-| Configuration | Reference swap on reload | Read-heavy, only changes on reload |
+| Component           | Strategy                                       | Rationale                                                 |
+| ------------------- | ---------------------------------------------- | --------------------------------------------------------- |
+| Span processing     | Per-span: lock-free                            | Immutable span attributes, new metric allocation per span |
+| Pricing cache       | In-memory `Map` with LRU eviction              | Read-heavy workload (reads per span, writes on miss)      |
+| Metrics aggregation | Per-instrument atomic writes via OTel SDK      | The OTel SDK handles thread safety internally             |
+| Export              | Single async export cycle with buffered fan-in | Serializes export to avoid concurrent backend writes      |
+| Pricing reload      | Object reference swap                          | Object reference assignment is atomic in JavaScript       |
+| Configuration       | Reference swap on reload                       | Read-heavy, only changes on reload                        |
 
 ```typescript
 // Config service with atomic reference swap
@@ -323,7 +324,6 @@ class ConfigService {
 
 ### Error Categories
 
-
 | Category            | Handling                       | Recovery                    |
 | ------------------- | ------------------------------ | --------------------------- |
 | Unknown Model       | Log warning, use default price | Manual pricing table update |
@@ -372,13 +372,13 @@ spec:
   template:
     spec:
       containers:
-      - name: app
-        image: my-app:latest
-      - name: cost-exporter
-        image: otel-cost-exporter:latest
-        ports:
-        - containerPort: 8888
-          name: metrics
+        - name: app
+          image: my-app:latest
+        - name: cost-exporter
+          image: otel-cost-exporter:latest
+          ports:
+            - containerPort: 8888
+              name: metrics
 ```
 
 ### Pattern 2: Standalone OTLP Service
@@ -533,12 +533,12 @@ export interface ModelNormalizer {
 
 ### Test Organization
 
-| Layer | Location |
-|-------|----------|
-| Unit tests | Per-package `__tests__/` (e.g., `packages/calculator/src/__tests__/`) |
-| Integration tests | Per-package `__tests__/` |
-| Shared fixtures | Root `tests/fixtures/` (sample spans, configs) |
-| Benchmarks | Co-located with unit tests (e.g., `calculator.bench.ts`) |
+| Layer             | Location                                                              |
+| ----------------- | --------------------------------------------------------------------- |
+| Unit tests        | Per-package `__tests__/` (e.g., `packages/calculator/src/__tests__/`) |
+| Integration tests | Per-package `__tests__/`                                              |
+| Shared fixtures   | Root `tests/fixtures/` (sample spans, configs)                        |
+| Benchmarks        | Co-located with unit tests (e.g., `calculator.bench.ts`)              |
 
 ### Test Data
 

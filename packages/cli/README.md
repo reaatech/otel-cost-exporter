@@ -32,11 +32,11 @@ Start the OTLP collector service with Prometheus metrics.
 otel-cost-exporter serve [options]
 ```
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--config <path>` | Path to YAML configuration file | — |
-| `--port <number>` | Port for OTLP HTTP receiver | `4317` |
-| `--metrics-port <number>` | Port for Prometheus metrics endpoint | `8888` |
+| Option                    | Description                          | Default |
+| ------------------------- | ------------------------------------ | ------- |
+| `--config <path>`         | Path to YAML configuration file      | —       |
+| `--port <number>`         | Port for OTLP HTTP receiver          | `4317`  |
+| `--metrics-port <number>` | Port for Prometheus metrics endpoint | `8888`  |
 
 The server accepts `POST /v1/traces` (JSON-encoded OTLP), serves Prometheus metrics at `GET /metrics`, and exposes health and debug endpoints.
 
@@ -56,11 +56,11 @@ Read CostSpan JSON from a file or stdin, compute costs, and output results.
 otel-cost-exporter report [options]
 ```
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--input <path>` | Path to JSON file containing a CostSpan array | stdin |
-| `--format <format>` | Output format: `json` or `table` | `json` |
-| `--environment <env>` | Filter spans by deployment environment | — |
+| Option                | Description                                   | Default |
+| --------------------- | --------------------------------------------- | ------- |
+| `--input <path>`      | Path to JSON file containing a CostSpan array | stdin   |
+| `--format <format>`   | Output format: `json` or `table`              | `json`  |
+| `--environment <env>` | Filter spans by deployment environment        | —       |
 
 ```bash
 # JSON output
@@ -83,9 +83,9 @@ Display the effective configuration with defaults, YAML file overrides, and envi
 otel-cost-exporter config [options]
 ```
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| `--format <format>` | Output format: `json` or `yaml` | `json` |
+| Option              | Description                     | Default |
+| ------------------- | ------------------------------- | ------- |
+| `--format <format>` | Output format: `json` or `yaml` | `json`  |
 
 ```bash
 # See merged config as JSON
@@ -96,6 +96,7 @@ otel-cost-exporter config --format yaml
 ```
 
 The output shows two sections:
+
 - `default` — the built-in `DEFAULT_CONFIG` values
 - `active` — merged config from YAML file + environment variables
 
@@ -126,10 +127,10 @@ Exits with code `1` if any validation errors are found.
 
 ## Global Options
 
-| Option | Description |
-|--------|-------------|
-| `--version` | Print the installed version |
-| `--help` | Display help for any command |
+| Option      | Description                  |
+| ----------- | ---------------------------- |
+| `--version` | Print the installed version  |
+| `--help`    | Display help for any command |
 
 ## Docker
 

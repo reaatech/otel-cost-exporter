@@ -70,14 +70,14 @@ pnpm lint
 Integrate the cost exporter into your Node.js OpenTelemetry SDK:
 
 ```typescript
-import { NodeSDK } from "@opentelemetry/sdk-node";
-import { metrics } from "@opentelemetry/api";
+import { NodeSDK } from '@opentelemetry/sdk-node';
+import { metrics } from '@opentelemetry/api';
 import {
   loadConfig,
   createProcessorFactory,
   createCostSpanProcessor,
   createMetricsBuilder,
-} from "@reaatech/otel-cost-exporter";
+} from '@reaatech/otel-cost-exporter';
 
 const config = await loadConfig();
 
@@ -86,7 +86,7 @@ const factory = createProcessorFactory(config);
 const costProcessor = await factory.createProcessor();
 
 // Create metrics
-const meter = metrics.getMeter("otel-cost-exporter");
+const meter = metrics.getMeter('otel-cost-exporter');
 const metricsBuilder = createMetricsBuilder(meter, config.metrics.prefix);
 
 // Wire into the OTel SDK
@@ -109,13 +109,13 @@ otel-cost-exporter serve --port 4317 --metrics-port 8888
 
 ## Packages
 
-| Package | Description |
-| ------- | ----------- |
-| [`@reaatech/otel-cost-exporter-core`](./packages/core) | Domain types, Zod schemas, and GenAI semantic conventions |
-| [`@reaatech/otel-cost-exporter-pricing`](./packages/pricing) | Pricing table management with bundled provider data |
-| [`@reaatech/otel-cost-exporter-calculator`](./packages/calculator) | Token cost calculator with model normalization and LRU caching |
-| [`@reaatech/otel-cost-exporter`](./packages/exporter) | OTel-native cost metrics exporter (span processor, metrics, exporters, collector) |
-| [`@reaatech/otel-cost-exporter-cli`](./packages/cli) | CLI for running the collector and managing pricing tables |
+| Package                                                            | Description                                                                       |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| [`@reaatech/otel-cost-exporter-core`](./packages/core)             | Domain types, Zod schemas, and GenAI semantic conventions                         |
+| [`@reaatech/otel-cost-exporter-pricing`](./packages/pricing)       | Pricing table management with bundled provider data                               |
+| [`@reaatech/otel-cost-exporter-calculator`](./packages/calculator) | Token cost calculator with model normalization and LRU caching                    |
+| [`@reaatech/otel-cost-exporter`](./packages/exporter)              | OTel-native cost metrics exporter (span processor, metrics, exporters, collector) |
+| [`@reaatech/otel-cost-exporter-cli`](./packages/cli)               | CLI for running the collector and managing pricing tables                         |
 
 ### Dependency Graph
 

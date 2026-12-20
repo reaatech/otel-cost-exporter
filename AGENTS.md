@@ -8,35 +8,35 @@ This document provides guidelines and instructions for AI agents working with th
 
 The `skills/` directory contains specialized knowledge and procedures for common tasks:
 
-| Skill File | Purpose |
-|------------|---------|
-| `pricing-update.md` | Procedures for updating pricing tables |
-| `model-addition.md` | Adding support for new LLM models/providers |
-| `troubleshooting.md` | Debugging and troubleshooting guide |
-| `release-procedure.md` | Release and deployment procedures |
-| `security-review.md` | Security review checklist |
-| `npm-workflow.md` | npm/pnpm package management workflows |
-| `code-review.md` | Structured code review checklist |
-| `docs-maintenance.md` | Documentation standards and maintenance |
+| Skill File             | Purpose                                     |
+| ---------------------- | ------------------------------------------- |
+| `pricing-update.md`    | Procedures for updating pricing tables      |
+| `model-addition.md`    | Adding support for new LLM models/providers |
+| `troubleshooting.md`   | Debugging and troubleshooting guide         |
+| `release-procedure.md` | Release and deployment procedures           |
+| `security-review.md`   | Security review checklist                   |
+| `npm-workflow.md`      | npm/pnpm package management workflows       |
+| `code-review.md`       | Structured code review checklist            |
+| `docs-maintenance.md`  | Documentation standards and maintenance     |
 
 ## Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| Language | TypeScript 5.8+ (strict mode) |
-| Runtime | Node.js 22+ |
-| Package manager | pnpm 10+ |
-| Build | tsup |
-| Orchestration | turborepo |
-| Versioning | changesets |
-| Testing | Vitest 3+ with `@vitest/coverage-v8` |
-| Linting | Biome 1.9+ |
-| Formatting | Biome 1.9+ (formatting) |
-| Logging | Pino |
-| Validation | Zod |
-| CLI | Commander |
-| Metrics | @opentelemetry/sdk-metrics |
-| Hooks | (none — Biome in CI) |
+| Layer           | Technology                                     |
+| --------------- | ---------------------------------------------- |
+| Language        | TypeScript 7.1+ (strict mode)                  |
+| Runtime         | Node.js 22.18+                                 |
+| Package manager | pnpm 12.30.1+                                  |
+| Build           | tsup 9                                         |
+| Orchestration   | turborepo                                      |
+| Versioning      | changesets                                     |
+| Testing         | Vitest 5 with `@vitest/coverage-v8`; Tinybench |
+| Linting         | Biome 2                                        |
+| Formatting      | Biome 2                                        |
+| Logging         | Pino                                           |
+| Validation      | Zod                                            |
+| CLI             | Commander                                      |
+| Metrics         | @opentelemetry/sdk-metrics                     |
+| Hooks           | (none — Biome in CI)                           |
 
 ## Coding Standards
 
@@ -133,19 +133,19 @@ export function calculateCost(
 
 ### Naming Conventions
 
-| Type | Convention | Example |
-|------|------------|---------|
-| Files | kebab-case | `cost-calculator.ts`, `pricing-table.ts` |
-| Directories | kebab-case | `cost-exporter/`, `pricing-tables/` |
-| Interfaces | PascalCase | `PricingProvider`, `MetricsExporter` |
-| Types | PascalCase | `PriceEntry`, `CostBreakdown` |
-| Functions | camelCase | `calculateCost()`, `normalizeModel()` |
-| Variables | camelCase | `inputTokens`, `priceEntry` |
-| Constants | UPPER_SNAKE_CASE | `TOKENS_PER_UNIT`, `DEFAULT_TIMEOUT` |
-| Enums | PascalCase | `ExportFormat`, `LogLevel` |
-| Error classes | `Error` suffix | `PricingError`, `ExportError` |
+| Type           | Convention                           | Example                                                                             |
+| -------------- | ------------------------------------ | ----------------------------------------------------------------------------------- |
+| Files          | kebab-case                           | `cost-calculator.ts`, `pricing-table.ts`                                            |
+| Directories    | kebab-case                           | `cost-exporter/`, `pricing-tables/`                                                 |
+| Interfaces     | PascalCase                           | `PricingProvider`, `MetricsExporter`                                                |
+| Types          | PascalCase                           | `PriceEntry`, `CostBreakdown`                                                       |
+| Functions      | camelCase                            | `calculateCost()`, `normalizeModel()`                                               |
+| Variables      | camelCase                            | `inputTokens`, `priceEntry`                                                         |
+| Constants      | UPPER_SNAKE_CASE                     | `TOKENS_PER_UNIT`, `DEFAULT_TIMEOUT`                                                |
+| Enums          | PascalCase                           | `ExportFormat`, `LogLevel`                                                          |
+| Error classes  | `Error` suffix                       | `PricingError`, `ExportError`                                                       |
 | Test functions | `describe`/`it` blocks with `should` | `describe('calculateCost', () => { it('should compute GPT-4 cost', () => {...}) })` |
-| Schemas | `Schema` suffix | `PriceEntrySchema`, `ConfigSchema` |
+| Schemas        | `Schema` suffix                      | `PriceEntrySchema`, `ConfigSchema`                                                  |
 
 ### Import Order
 
@@ -397,7 +397,8 @@ export class ConfigService {
 
 ### Testing Framework
 
-Vitest 3+ with `@vitest/coverage-v8`. Use:
+Vitest 5 with `@vitest/coverage-v8`. Use:
+
 - `describe`/`it` blocks for test organization
 - `expect` assertions (Jest-compatible)
 - `vi.fn()` for mocks and spies
@@ -493,37 +494,19 @@ describe('calculateCost', () => {
 
 ### Test Coverage Requirements
 
-| Component | Minimum Coverage |
-|-----------|-----------------|
-| Core calculation | **95%** |
-| Pricing tables | **90%** |
-| Configuration | **85%** |
-| Exporters | **85%** |
-| Overall | **> 85%** |
+| Component        | Minimum Coverage |
+| ---------------- | ---------------- |
+| Core calculation | **95%**          |
+| Pricing tables   | **90%**          |
+| Configuration    | **85%**          |
+| Exporters        | **85%**          |
+| Overall          | **> 85%**        |
 
 Coverage thresholds are enforced in each package's `vitest.config.ts` with watermarks at 70%/85%.
 
 ### Benchmark Tests
 
-```typescript
-import { bench, describe } from 'vitest';
-import { createCostCalculator } from '@reaatech/otel-cost-exporter-calculator';
-
-describe('CostCalculator benchmarks', () => {
-  const pricing = createMockPricingProvider();
-  const calculator = createCostCalculator({ pricing, cache: createCache(), logger });
-
-  bench('single cost calculation', () => {
-    calculator.calculate('gpt-4', 1_000_000, 500_000);
-  });
-
-  bench('batch of 100 calculations', () => {
-    for (let i = 0; i < 100; i++) {
-      calculator.calculate('gpt-4', 1_000_000, 500_000);
-    }
-  });
-});
-```
+Benchmarks use Tinybench through `pnpm benchmark`; see `packages/calculator/src/__tests__/calculator.bench.ts`.
 
 ## Common Tasks
 
@@ -607,7 +590,7 @@ curl -X POST http://localhost:8888/debug/pricing \
 - **Never** log LLM content or prompts
 - **Never** store PII in metrics or logs
 - **Always** validate and sanitize configuration inputs
-- **Always** run `pnpm audit --audit-level=high` before releases
+- **Always** run `pnpm audit --audit-level=low` before releases
 
 ### Pricing Table Security
 
@@ -638,7 +621,7 @@ pnpm test         # vitest run (all packages via turbo)
 - [ ] All tests passing (including coverage >= 85%)
 - [ ] No linting errors (`pnpm lint`)
 - [ ] TypeScript compiles clean (`pnpm typecheck`)
-- [ ] No security vulnerabilities (`pnpm audit --audit-level=high`)
+- [ ] No security vulnerabilities (`pnpm audit --audit-level=low`)
 - [ ] Documentation updated (CHANGELOG, README if needed)
 - [ ] Biome formatting applied (`pnpm format`)
 
@@ -653,16 +636,16 @@ pnpm test         # vitest run (all packages via turbo)
 
 ### Common Issues
 
-| Issue | Cause | Solution |
-|-------|-------|----------|
-| Unknown model errors | Model not in pricing table | Add model to pricing table or set default price |
-| High memory usage | Cache too large | Reduce `cache.maxSize` in config |
-| Export failures | Network issues | Check connectivity, increase retry count |
-| Slow processing | No batching | Enable batch processing in config |
-| TypeScript errors in node_modules | Dep mismatch | Run `pnpm install --frozen-lockfile` |
-| Workspace package not found | Missing build | Run `pnpm build` to compile all workspace packages |
-| Import resolution failure | Missing `exports` map | Verify each package's `package.json` exports field |
-| Turborepo cache miss | Changed inputs | Run `pnpm test --force` to bypass cache if needed |
+| Issue                             | Cause                      | Solution                                           |
+| --------------------------------- | -------------------------- | -------------------------------------------------- |
+| Unknown model errors              | Model not in pricing table | Add model to pricing table or set default price    |
+| High memory usage                 | Cache too large            | Reduce `cache.maxSize` in config                   |
+| Export failures                   | Network issues             | Check connectivity, increase retry count           |
+| Slow processing                   | No batching                | Enable batch processing in config                  |
+| TypeScript errors in node_modules | Dep mismatch               | Run `pnpm install --frozen-lockfile`               |
+| Workspace package not found       | Missing build              | Run `pnpm build` to compile all workspace packages |
+| Import resolution failure         | Missing `exports` map      | Verify each package's `package.json` exports field |
+| Turborepo cache miss              | Changed inputs             | Run `pnpm test --force` to bypass cache if needed  |
 
 ### Getting Help
 
@@ -673,25 +656,33 @@ pnpm test         # vitest run (all packages via turbo)
 ## Agent Skill Files
 
 ### pricing-update.md
+
 Procedures for updating pricing tables: automated and manual workflows, validation steps, rollback procedures.
 
 ### model-addition.md
+
 Guide for adding new LLM model support: provider integration, model normalization, pricing configuration, testing requirements.
 
 ### troubleshooting.md
+
 Comprehensive troubleshooting guide: common errors, debug procedures, performance tuning, recovery procedures.
 
 ### release-procedure.md
+
 Release and deployment procedures: version management, build, deploy, post-release verification, rollback.
 
 ### security-review.md
+
 Security review checklist: code security, dependency scanning, configuration hardening, deployment security.
 
 ### npm-workflow.md
+
 pnpm/npm workflows: dependency management, publishing, lockfile handling, version bumping, security auditing.
 
 ### code-review.md
+
 Code review checklist: security, correctness, performance, testing, code quality, documentation, OTel conventions, anti-patterns.
 
 ### docs-maintenance.md
+
 Documentation standards: doc file responsibilities, README/ARCHITECTURE/CHANGELOG/JSDoc standards, review checklist.

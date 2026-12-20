@@ -14,21 +14,21 @@ This skill provides comprehensive procedures for releasing and deploying the ote
 
 ## Monorepo Packages
 
-| Package | npm Name | Path |
-|---------|----------|------|
-| Core | `@reaatech/otel-cost-exporter-core` | `packages/core/` |
-| Pricing | `@reaatech/otel-cost-exporter-pricing` | `packages/pricing/` |
+| Package    | npm Name                                  | Path                   |
+| ---------- | ----------------------------------------- | ---------------------- |
+| Core       | `@reaatech/otel-cost-exporter-core`       | `packages/core/`       |
+| Pricing    | `@reaatech/otel-cost-exporter-pricing`    | `packages/pricing/`    |
 | Calculator | `@reaatech/otel-cost-exporter-calculator` | `packages/calculator/` |
-| Exporter | `@reaatech/otel-cost-exporter` | `packages/exporter/` |
-| CLI | `@reaatech/otel-cost-exporter-cli` | `packages/cli/` |
+| Exporter   | `@reaatech/otel-cost-exporter`            | `packages/exporter/`   |
+| CLI        | `@reaatech/otel-cost-exporter-cli`        | `packages/cli/`        |
 
 ## Release Types
 
-| Type | Changeset | When to Use |
-|------|-----------|-------------|
-| Patch | `pnpm changeset` → select patch | Bug fixes, pricing updates, documentation |
+| Type  | Changeset                       | When to Use                                           |
+| ----- | ------------------------------- | ----------------------------------------------------- |
+| Patch | `pnpm changeset` → select patch | Bug fixes, pricing updates, documentation             |
 | Minor | `pnpm changeset` → select minor | New features, new models, backward compatible changes |
-| Major | `pnpm changeset` → select major | Breaking changes, major refactoring |
+| Major | `pnpm changeset` → select major | Breaking changes, major refactoring                   |
 
 ## Pre-Release Checklist
 
@@ -39,7 +39,7 @@ Before recording a changeset, ensure:
 - [ ] No linting errors: `pnpm lint`
 - [ ] TypeScript compiles: `pnpm typecheck`
 - [ ] Documentation updated (CHANGELOG handled automatically by Changesets)
-- [ ] Security scan passed: `pnpm audit --audit-level=high`
+- [ ] Security scan passed: `pnpm audit --audit-level=low`
 
 ## Release Procedure (Changesets)
 
@@ -60,6 +60,7 @@ This creates a Markdown file in `.changeset/` with a unique name like `chilly-ca
 
 ```markdown
 ---
+
 '@reaatech/otel-cost-exporter-pricing': patch
 '@reaatech/otel-cost-exporter-exporter': patch
 ---
@@ -78,75 +79,17 @@ git commit -m "pricing: update OpenAI GPT-4o rates"
 
 Push your branch to GitHub and open a pull request against `main`. The changeset file travels with the code. CI runs tests, linting, and typechecking automatically.
 
-### Step 3: CI Opens "Version Packages" PR
+### Step 3: Create the Version Packages PR
 
-When your PR is merged to `main`, the Changesets GitHub Action (`.github/workflows/release.yaml`) runs:
+After the fix PR merges, dispatch `.github/workflows/release.yml` manually from `main`. The Changesets action consumes `.changeset/*.md`, bumps package versions and workspace dependency ranges, updates changelogs, and opens **Version Packages**.
 
-1. Detects any `.changeset/*.md` files on `main`
-2. Opens (or updates) a **"Version Packages" PR** that:
-   - Consumes all changesets
-   - Bumps package versions according to each changeset
-   - Updates `CHANGELOG.md` files in each changed package
-   - Updates inter-package `workspace:*` dependency ranges
+### Step 4: Review and Merge
 
-### Step 4: Review and Merge "Version Packages" PR
+Verify the version bumps and generated changelogs, wait for CI to pass, and merge the Version Packages PR.
 
-Review the auto-generated "Version Packages" PR:
-- Verify version bumps are correct
-- Review generated changelog entries
-- Once approved, merge the PR
+### Step 5: Publish with OIDC and Mirror
 
-### Step 5: Auto-Publish to npm + GitHub Packages
-
-Merging the "Version Packages" PR triggers the publish workflow:
-
-```yaml
-# .github/workflows/release.yaml (publish step)
-name: Release
-
-on:
-  push:
-    branches:
-      - main
-
-jobs:
-  release:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: '.node-version'
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: latest
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build all packages
-        run: pnpm build
-
-      - name: Run tests
-        run: pnpm test
-
-      - name: Publish to npm
-        run: pnpm release
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Build Docker image
-        run: docker build -f docker/Dockerfile -t ghcr.io/reaatech/otel-cost-exporter:latest .
-
-      - name: Push Docker image
-        run: docker push ghcr.io/reaatech/otel-cost-exporter:latest
-```
+Dispatch `release.yml` again from `main`. GitHub OIDC trusted publishing authenticates npm without an npm token and emits provenance. The same run invokes the idempotent GitHub Packages mirror for the packages published in that run.
 
 ### Step 6: Verify Release
 
@@ -189,35 +132,35 @@ spec:
         app: otel-cost-exporter
     spec:
       containers:
-      - name: otel-cost-exporter
-        image: ghcr.io/reaatech/otel-cost-exporter:latest
-        args:
-          - "serve"
-          - "--config=/etc/otel-cost-exporter/config.yaml"
-        ports:
-        - containerPort: 8888
-          name: metrics
-        - containerPort: 8889
-          name: health
-        resources:
-          requests:
-            memory: "128Mi"
-            cpu: "100m"
-          limits:
-            memory: "256Mi"
-            cpu: "200m"
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: health
-          initialDelaySeconds: 30
-          periodSeconds: 10
-        readinessProbe:
-          httpGet:
-            path: /ready
-            port: health
-          initialDelaySeconds: 5
-          periodSeconds: 5
+        - name: otel-cost-exporter
+          image: ghcr.io/reaatech/otel-cost-exporter:latest
+          args:
+            - "serve"
+            - "--config=/etc/otel-cost-exporter/config.yaml"
+          ports:
+            - containerPort: 8888
+              name: metrics
+            - containerPort: 8889
+              name: health
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: health
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: health
+            initialDelaySeconds: 5
+            periodSeconds: 5
 ```
 
 ```bash
@@ -378,6 +321,7 @@ kubectl logs -f -l app=otel-cost-exporter
 ## Hotfix Procedure
 
 1. **Create hotfix branch from main**
+
    ```bash
    git checkout main
    git pull origin main
@@ -385,6 +329,7 @@ kubectl logs -f -l app=otel-cost-exporter
    ```
 
 2. **Apply fix and record a changeset**
+
    ```bash
    # Make changes to package source
    # ...
@@ -419,18 +364,18 @@ kubectl logs -f -l app=otel-cost-exporter
 
 ## Release Schedule
 
-| Release Type | Frequency | Process |
-|--------------|-----------|---------|
-| Patch | As needed | Record changeset → merge → auto-publish |
-| Minor | Monthly | Full release process with changeset review |
-| Major | Quarterly | Extended testing period with changeset planning |
+| Release Type | Frequency | Process                                         |
+| ------------ | --------- | ----------------------------------------------- |
+| Patch        | As needed | Record changeset → merge → auto-publish         |
+| Minor        | Monthly   | Full release process with changeset review      |
+| Major        | Quarterly | Extended testing period with changeset planning |
 
 ## Version Support Policy
 
 Each package in the monorepo is independently versioned. Breaking changes in one package do not force a major bump in others unless the public API is affected. Workspace dependencies are kept in sync via `workspace:*`.
 
-| Version Line | Support Status | End of Life |
-|-------------|----------------|-------------|
-| Latest | Current | - |
-| Previous minor | Maintenance | 3 months after next minor |
-| Older versions | End of Life | 3 months after subsequent release |
+| Version Line   | Support Status | End of Life                       |
+| -------------- | -------------- | --------------------------------- |
+| Latest         | Current        | -                                 |
+| Previous minor | Maintenance    | 3 months after next minor         |
+| Older versions | End of Life    | 3 months after subsequent release |

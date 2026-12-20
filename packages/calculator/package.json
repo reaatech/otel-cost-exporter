@@ -34,6 +34,7 @@
     "build": "tsup src/index.ts --format cjs,esm --dts --clean",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "benchmark": "tsx src/__tests__/calculator.bench.ts",
     "clean": "rm -rf dist"
   },
   "dependencies": {
@@ -41,8 +42,13 @@
     "@reaatech/otel-cost-exporter-pricing": "workspace:*"
   },
   "devDependencies": {
-    "tsup": "^8.4.0",
-    "typescript": "^5.8.3",
-    "vitest": "^4.1.0"
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "tinybench": "^6.2.5",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

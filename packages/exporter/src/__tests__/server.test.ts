@@ -201,5 +201,17 @@ describe('createHealthServer', () => {
         await server.shutdown();
       }
     });
+    it('should hide all debug routes when debug is disabled', async () => {
+      const server = createHealthServer({ debug: false });
+      await server.start(18891);
+      try {
+        expect((await httpGet(18891, '/debug')).status).toBe(404);
+        expect((await httpGet(18891, '/debug/pricing')).status).toBe(404);
+        expect((await httpGet(18891, '/debug/cache')).status).toBe(404);
+        expect((await httpGet(18891, '/health')).status).toBe(200);
+      } finally {
+        await server.shutdown();
+      }
+    });
   });
 });
