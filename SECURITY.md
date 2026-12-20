@@ -9,7 +9,7 @@
 
 ## Reporting a Vulnerability
 
-**Do not open a public issue.** Instead, please email:
+**Do not open a public issue.** Use [GitHub private vulnerability reporting](https://github.com/reaatech/otel-cost-exporter/security/advisories/new) or email:
 
 **rick@reaatech.com**
 

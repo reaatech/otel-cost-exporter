@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/otel-cost-exporter-calculator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "LLM token cost calculator with model name normalization and LRU caching",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
