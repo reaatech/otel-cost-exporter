@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/otel-cost-exporter-core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Core domain types, schemas, and semantic conventions for LLM cost metrics",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",

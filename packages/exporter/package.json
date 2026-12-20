@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/otel-cost-exporter",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "OpenTelemetry-native LLM cost metrics exporter with multi-provider pricing support",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
