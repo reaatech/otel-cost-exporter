@@ -44,7 +44,7 @@
   "devDependencies": {
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
-    "tinybench": "^6.2.5",
+    "tinybench": "^6.2.6",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vitest": "^5.1.2"
   },
